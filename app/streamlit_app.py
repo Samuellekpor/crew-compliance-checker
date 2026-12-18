@@ -28,7 +28,7 @@ from crew_compliance.ingestion.credentials import normalize_credentials
 from crew_compliance.ingestion.normalize import normalize_roster
 from crew_compliance.ingestion.opening import normalize_opening_balances
 from crew_compliance.ingestion.schemas import CREDENTIAL_ALIASES, CREDENTIAL_FIELDS, OPENING_ALIASES, OPENING_FIELDS
-from crew_compliance.reporting.export import DISCLAIMER, export_csv, export_xlsx, findings_frame
+from crew_compliance.reporting.export import DISCLAIMER, export_csv, export_xlsx, findings_frame, measure_label
 from crew_compliance.reporting.gantt import build_gantt_view, render_gantt_html
 from crew_compliance.reporting.pdf import export_pdf
 from crew_compliance.reporting.templates import credential_template_xlsx, opening_balance_template_xlsx
@@ -640,8 +640,8 @@ def main() -> None:
                     "<div class='detail-grid' style='margin-top:1.25rem'>"
                     f"<div><div class='meta-line'>Crew</div><p class='meta-val'>{escape(selected.crew_name)} ({escape(selected.crew_id)})</p></div>"
                     f"<div><div class='meta-line'>Duty / flight</div><p class='meta-val'>{escape(selected.duty_id or '—')} · {escape(selected.flight_id or '—')}</p></div>"
-                    f"<div><div class='meta-line'>Actual</div><p class='meta-val'>{escape(str(selected.actual))} {escape(selected.units)}</p></div>"
-                    f"<div><div class='meta-line'>Limit · difference</div><p class='meta-val'>{escape(str(selected.required))} · {escape(str(selected.difference))}</p></div>"
+                    f"<div><div class='meta-line'>Actual</div><p class='meta-val'>{escape(measure_label(selected.actual, selected.units))}</p></div>"
+                    f"<div><div class='meta-line'>Limit · difference</div><p class='meta-val'>{escape(measure_label(selected.required, selected.units))} · {escape(measure_label(selected.difference, selected.units))}</p></div>"
                     f"<div><div class='meta-line'>Opening balance</div><p class='meta-val'>{escape(_opening_balance_label(selected.evidence))}</p></div>"
                     f"<div><div class='meta-line'>Credential</div><p class='meta-val'>{escape(_credential_label(selected.evidence))}</p></div>"
                     "</div>"

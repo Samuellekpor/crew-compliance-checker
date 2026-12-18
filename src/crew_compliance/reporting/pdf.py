@@ -21,7 +21,7 @@ from reportlab.platypus import (
 )
 
 from crew_compliance.domain.models import AnalysisResult, Finding
-from crew_compliance.reporting.export import DISCLAIMER, period_label
+from crew_compliance.reporting.export import DISCLAIMER, measure_label, period_label
 
 NAVY = colors.HexColor("#1F3A5F")
 INK = colors.HexColor("#1A1A1A")
@@ -202,8 +202,9 @@ def _cell(text: str, styles: dict) -> Paragraph:
 
 
 def _finding_block(finding: Finding, styles: dict) -> list:
-    actual = "—" if finding.actual is None else f"{finding.actual} {finding.units}"
-    required = "—" if finding.required is None else f"{finding.required} {finding.units}"
+    actual = measure_label(finding.actual, finding.units)
+    required = measure_label(finding.required, finding.units)
+    difference = measure_label(finding.difference, finding.units)
     evidence = json.dumps(finding.evidence, default=str, ensure_ascii=True)
     header = (
         f"{finding.severity.value.upper()} · {finding.kind.value.replace('_', ' ')} · "
@@ -217,7 +218,7 @@ def _finding_block(finding: Finding, styles: dict) -> list:
         Spacer(1, 2 * mm),
         _detail_table(
             [
-                ("Actual vs required", f"{actual}  /  {required}  (difference {finding.difference})"),
+                ("Actual vs required", f"{actual}  /  {required}  (difference {difference})"),
                 ("Evidence", evidence),
                 ("Assumptions", " | ".join(finding.assumptions) or "—"),
                 ("Limitations", " | ".join(finding.limitations) or "—"),

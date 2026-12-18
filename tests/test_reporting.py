@@ -42,3 +42,12 @@ def test_upload_templates_have_suggested_headers():
     assert tuple(cred_headers) == CREDENTIAL_TEMPLATE_HEADERS
     assert opening.active.max_row == 1
     assert creds.active.max_row == 1
+
+
+def test_measure_label_hides_missing_values_and_float_noise():
+    from crew_compliance.reporting.export import measure_label
+
+    assert measure_label(None, "hours") == "—"
+    assert measure_label(100.0, "hours") == "100 hours"
+    assert measure_label(12.345, "h") == "12.35 h"
+    assert measure_label(3) == "3"

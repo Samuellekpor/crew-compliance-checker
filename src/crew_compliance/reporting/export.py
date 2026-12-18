@@ -17,6 +17,14 @@ DISCLAIMER = (
 )
 
 
+def measure_label(value, units: str = "") -> str:
+    """Readable number for people: '—' when missing, no float noise like 100.0."""
+    if value is None:
+        return "—"
+    text = f"{value:.2f}".rstrip("0").rstrip(".") if isinstance(value, float) else str(value)
+    return f"{text} {units}".strip()
+
+
 def findings_frame(result: AnalysisResult) -> pd.DataFrame:
     rows = [_finding_row(f) for f in result.findings]
     return pd.DataFrame(rows)
