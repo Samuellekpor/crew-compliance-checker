@@ -28,7 +28,14 @@ from crew_compliance.ingestion.credentials import normalize_credentials
 from crew_compliance.ingestion.normalize import normalize_roster
 from crew_compliance.ingestion.opening import normalize_opening_balances
 from crew_compliance.ingestion.schemas import CREDENTIAL_ALIASES, CREDENTIAL_FIELDS, OPENING_ALIASES, OPENING_FIELDS
-from crew_compliance.reporting.export import DISCLAIMER, export_csv, export_xlsx, findings_frame, measure_label
+from crew_compliance.reporting.export import (
+    DISCLAIMER,
+    display_frame,
+    export_csv,
+    export_xlsx,
+    findings_frame,
+    measure_label,
+)
 from crew_compliance.reporting.gantt import build_gantt_view, render_gantt_html
 from crew_compliance.reporting.pdf import export_pdf
 from crew_compliance.reporting.templates import credential_template_xlsx, opening_balance_template_xlsx
@@ -618,7 +625,7 @@ def main() -> None:
             view = view[view["date"].isin(date_filter)]
 
         display_cols = ["severity", "crew_name", "date", "rule_name", "actual", "required", "difference", "kind"]
-        st.dataframe(view[display_cols], use_container_width=True, hide_index=True)
+        st.dataframe(display_frame(view)[display_cols], use_container_width=True, hide_index=True)
 
         section_heading("05  /  Detail", "Finding explanation")
         if view.empty:
