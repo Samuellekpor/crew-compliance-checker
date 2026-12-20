@@ -21,7 +21,11 @@ def measure_label(value, units: str = "") -> str:
     """Readable number for people: '—' when missing, no float noise like 100.0."""
     if value is None:
         return "—"
-    text = f"{value:.2f}".rstrip("0").rstrip(".") if isinstance(value, float) else str(value)
+    if isinstance(value, float):
+        rounded = round(value, 2) + 0.0  # + 0.0 turns -0.0 into 0.0
+        text = f"{rounded:.2f}".rstrip("0").rstrip(".")
+    else:
+        text = str(value)
     return f"{text} {units}".strip()
 
 

@@ -66,3 +66,10 @@ def test_display_frame_shows_dashes_and_units_but_keeps_raw_frame():
     assert shown["required"].tolist() == ["13 hours", "—"]
     assert shown["difference"].tolist() == ["—", "2.5 hours"]
     assert pd.isna(raw.loc[0, "actual"])
+
+
+def test_measure_label_never_prints_negative_zero():
+    from crew_compliance.reporting.export import measure_label
+
+    assert measure_label(-0.001, "h") == "0 h"
+    assert measure_label(-2.5, "h") == "-2.5 h"
