@@ -17,6 +17,37 @@ DISCLAIMER = (
 )
 
 
+def measure_label(value, units: str = "") -> str:
+    """Readable number for people: '—' when missing, no float noise like 100.0."""
+    if value is None:
+        return "—"
+    if isinstance(value, float):
+        rounded = round(value, 2) + 0.0  # + 0.0 turns -0.0 into 0.0
+        text = f"{rounded:.2f}".rstrip("0").rstrip(".")
+    else:
+        text = str(value)
+    return f"{text} {units}".strip()
+
+
+MEASURE_COLUMNS = ("actual", "required", "difference")
+
+
+def display_frame(frame: pd.DataFrame) -> pd.DataFrame:
+    """Findings table for the screen: '—' for missing values, units, no float noise.
+
+    The raw numbers stay in `findings_frame` for the CSV and Excel exports.
+    """
+    shown = frame.copy()
+    units = shown["units"] if "units" in shown else pd.Series("", index=shown.index)
+    for col in MEASURE_COLUMNS:
+        if col in shown:
+            shown[col] = [
+                measure_label(None if pd.isna(v) else v, u or "")
+                for v, u in zip(shown[col], units)
+            ]
+    return shown
+
+
 def findings_frame(result: AnalysisResult) -> pd.DataFrame:
     rows = [_finding_row(f) for f in result.findings]
     return pd.DataFrame(rows)

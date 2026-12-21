@@ -42,3 +42,34 @@ def test_upload_templates_have_suggested_headers():
     assert tuple(cred_headers) == CREDENTIAL_TEMPLATE_HEADERS
     assert opening.active.max_row == 1
     assert creds.active.max_row == 1
+
+
+def test_measure_label_hides_missing_values_and_float_noise():
+    from crew_compliance.reporting.export import measure_label
+
+    assert measure_label(None, "hours") == "—"
+    assert measure_label(100.0, "hours") == "100 hours"
+    assert measure_label(12.345, "h") == "12.35 h"
+    assert measure_label(3) == "3"
+
+
+def test_display_frame_shows_dashes_and_units_but_keeps_raw_frame():
+    import pandas as pd
+
+    from crew_compliance.reporting.export import display_frame
+
+    raw = pd.DataFrame(
+        {"actual": [None, 100.0], "required": [13.0, None], "difference": [None, 2.5], "units": ["hours", "hours"]}
+    )
+    shown = display_frame(raw)
+    assert shown["actual"].tolist() == ["—", "100 hours"]
+    assert shown["required"].tolist() == ["13 hours", "—"]
+    assert shown["difference"].tolist() == ["—", "2.5 hours"]
+    assert pd.isna(raw.loc[0, "actual"])
+
+
+def test_measure_label_never_prints_negative_zero():
+    from crew_compliance.reporting.export import measure_label
+
+    assert measure_label(-0.001, "h") == "0 h"
+    assert measure_label(-2.5, "h") == "-2.5 h"
